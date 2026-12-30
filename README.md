@@ -1,5 +1,7 @@
 # Appointment App
 
+**Live demo:** https://ziadhanii.github.io/appointment-app/
+
 An appointment management web application built with Angular 18 and Bootstrap 5.
 
 ## Technologies Used
