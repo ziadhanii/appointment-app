@@ -2,12 +2,12 @@
 
 **Live demo:** https://ziadhanii.github.io/appointment-app/
 
-An appointment management web application built with Angular 18 and Bootstrap 5.
+An appointment management web application built with Angular 22 and Bootstrap 5.
 
 ## Technologies Used
 
-- **Angular** (^18.2.0) & **Angular CLI** (^18.2.11)
-- **TypeScript** (~5.5.2)
+- **Angular** (^22.3.4) & **Angular CLI** (^22.3.2), standalone components, zoneless change detection
+- **TypeScript** (~6.0.3)
 - **Bootstrap** (^5.3.3)
 - **RxJS** (~7.8.0)
 - **Karma** & **Jasmine** for unit testing

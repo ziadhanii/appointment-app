@@ -1,42 +1,52 @@
-import { Component } from '@angular/core'
-import { Appointment } from '../models/appointment'
-import { OnInit } from '@angular/core'
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Appointment } from '../models/appointment';
 
 @Component({
   selector: 'app-appointment-list',
+  imports: [FormsModule, DatePipe],
   templateUrl: './appointment-list.component.html',
-  styleUrls: ['./appointment-list.component.css']
+  styleUrl: './appointment-list.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppointmentListComponent implements OnInit {
-  newAppointmentTitle: string = ''
-  newAppointmentDate: Date = new Date()
+  private readonly storageKey = 'appointments';
 
-  appointments: Appointment[] = []
+  readonly appointments = signal<Appointment[]>([]);
+  readonly newAppointmentTitle = signal('');
+  readonly newAppointmentDate = signal('');
 
-  ngOnInit (): void {
-    let savedAppointments = localStorage.getItem('appointments')
-    this.appointments = savedAppointments ? JSON.parse(savedAppointments) : []
+  ngOnInit(): void {
+    const saved = localStorage.getItem(this.storageKey);
+    this.appointments.set(saved ? JSON.parse(saved) : []);
   }
 
-  addAppointment () {
-    if (this.newAppointmentTitle.trim().length && this.newAppointmentDate) {
-      let newAppointment: Appointment = {
-        id: Date.now(),
-        title: this.newAppointmentTitle,
-        date: this.newAppointmentDate
-      }
+  addAppointment(): void {
+    const title = this.newAppointmentTitle().trim();
+    const date = this.newAppointmentDate();
+    if (!title || !date) return;
 
-      this.appointments.push(newAppointment)
+    const appointment: Appointment = {
+      id: Date.now(),
+      title,
+      date: new Date(date),
+    };
 
-      this.newAppointmentTitle = ''
-      this.newAppointmentDate = new Date()
-
-      localStorage.setItem('appointments', JSON.stringify(this.appointments))
-    }
+    this.appointments.update((appointments) => [...appointments, appointment]);
+    this.newAppointmentTitle.set('');
+    this.newAppointmentDate.set('');
+    this.persist();
   }
 
-  deleteAppointment (index: number) {
-    this.appointments.splice(index, 1)
-    localStorage.setItem('appointments', JSON.stringify(this.appointments))
+  deleteAppointment(id: number): void {
+    this.appointments.update((appointments) =>
+      appointments.filter((appointment) => appointment.id !== id)
+    );
+    this.persist();
+  }
+
+  private persist(): void {
+    localStorage.setItem(this.storageKey, JSON.stringify(this.appointments()));
   }
 }
